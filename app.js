@@ -574,7 +574,7 @@ function duckMusic(on) {
   } catch (e) {}
 }
 
-function speak(text, { onend } = {}) {
+function speak(text, { onend, onstart } = {}) {
   if (!voiceSupported() || !text) return false;
   try {
     /* Cancel anything still queued, but only if the synth is actually busy. */
@@ -598,7 +598,7 @@ function speak(text, { onend } = {}) {
       duckMusic(false);
       if (onend) onend();
     };
-    u.onstart = () => { speaking = true; orbTalking(true); duckMusic(true); };
+    u.onstart = () => { speaking = true; orbTalking(true); duckMusic(true); if (onstart) onstart(); };
     u.onend = finish;
     u.onerror = (e) => {
       const benign = e && (e.error === 'interrupted' || e.error === 'canceled');
@@ -697,29 +697,54 @@ function narrate(item, { then, force = false } = {}) {
 
   const canSpeak = settings.djOn && (force || commentaryDue()) && audioIdle() && voiceSupported();
   if (!canSpeak) {
-    if (settings.djOn && !audioIdle()) {
-      /* Music is playing — never interrupt it. Text only. */
-    }
+    /* Music is playing, or speech is off — text only. */
     if (then) then();
     return;
   }
-  const started = speak(text, { onend: () => { if (then) then(); } });
-  if (!started && then) then();
+
+  /* `then` (usually "start the music") must run exactly once, and must never
+     wait forever on the voice. Watchdog timers cover speech that never starts
+     or never reports it ended. A newer narration cancels this one. */
+  const seq = ++narrationSeq;
+  let proceeded = false;
+  let guard = null;
+  const proceed = () => {
+    if (proceeded || seq !== narrationSeq) return;
+    proceeded = true;
+    clearTimeout(guard);
+    if (then) then();
+  };
+  guard = setTimeout(proceed, 4000);
+
+  const started = speak(text, {
+    onstart: () => { clearTimeout(guard); guard = setTimeout(proceed, 30000); },
+    onend: proceed
+  });
+  if (!started) proceed();
 }
+let narrationSeq = 0;
 
 /* ------------------------------------------------------------------ audio */
 let audioUnlocked = false;
 const SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQAAAAA=';
 
-/* Unlock playback with a separate throwaway element, so the real player
-   (`audio`) is never touched and can't be paused or cleared by this. */
+/* Browsers (notably iPhone Safari) only let an audio element start later from
+   code if it was first started from a tap. Start the real player on silence
+   during the tap. We don't restore or clear its source afterwards: the preview
+   that follows replaces the source itself, so nothing gets cut off. */
+function isSilentClip() {
+  return !!audio.src && audio.src.startsWith('data:audio/wav');
+}
+
 function unlockAudio() {
   if (audioUnlocked) return;
   audioUnlocked = true;
   try {
-    const probe = new Audio(SILENT);
-    const p = probe.play();
-    if (p && p.catch) p.catch(() => { audioUnlocked = false; });
+    audio.src = SILENT;
+    const p = audio.play();
+    /* Only retry if the browser refused outright; an AbortError just means the
+       next preview replaced the silent clip, which is expected. */
+    if (p && p.catch) p.catch(err => { if (err && err.name === 'NotAllowedError') audioUnlocked = false; });
   } catch (e) { audioUnlocked = false; }
 }
 
@@ -1459,6 +1484,8 @@ function bindAudio() {
     if (d && isFinite(d)) fill.style.width = clamp((audio.currentTime / d) * 100, 0, 100) + '%';
   });
   audio.addEventListener('ended', () => {
+    /* The zero-length silent unlock clip also reports 'ended'; it must not skip a track. */
+    if (isSilentClip()) return;
     setPlaying(false);
     $('#progressFill').style.width = '0%';
     const item = state.queue[0];
@@ -2674,7 +2701,7 @@ function showAbout() {
 /* ------------------------------------------------------------------ boot */
 /* Bump APP_BUILD with every release so you can confirm which copy is running. */
 const APP_VERSION = '1.1.0';
-const APP_BUILD = 3;
+const APP_BUILD = 4;
 
 async function init() {
   const v = $('#appVersion');

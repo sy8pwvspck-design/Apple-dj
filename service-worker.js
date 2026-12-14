@@ -1,6 +1,6 @@
 /* Apple DJ — offline shell cache.
    Only same-origin requests are handled; API calls pass straight through. */
-const CACHE = 'apple-dj-v3';
+const CACHE = 'apple-dj-v4';
 const SHELL = [
   './',
   './index.html',
