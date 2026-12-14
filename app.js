@@ -2672,7 +2672,13 @@ function showAbout() {
 }
 
 /* ------------------------------------------------------------------ boot */
+/* Bump APP_BUILD with every release so you can confirm which copy is running. */
+const APP_VERSION = '1.1.0';
+const APP_BUILD = 3;
+
 async function init() {
+  const v = $('#appVersion');
+  if (v) v.textContent = `Version ${APP_VERSION} · build ${APP_BUILD}`;
   loadSettings();
   applyAppearance();
   await Store.init();
