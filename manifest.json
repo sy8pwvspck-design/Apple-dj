@@ -1,0 +1,29 @@
+{
+  "name": "Apple DJ",
+  "short_name": "Apple DJ",
+  "description": "A free, private, AI-assisted personal radio DJ that learns from your own music. No backend, no accounts, no Apple developer credentials.",
+  "id": "/apple-dj/",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070709",
+  "theme_color": "#070709",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": ["music", "entertainment", "lifestyle"],
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
