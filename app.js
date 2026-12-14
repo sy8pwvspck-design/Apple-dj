@@ -89,7 +89,7 @@ const DEFAULT_SETTINGS = {
   rate: 1,
   pitch: 1,
   volume: 1,
-  speakBefore: false,
+  speakBefore: true,
   autoplay: false,
   discovery: 55,
   genres: []
@@ -546,22 +546,72 @@ function loadVoices() {
 function voiceSupported() {
   return 'speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function';
 }
+/* Pick the most natural-sounding voice available when the user hasn't chosen one.
+   Browsers expose many robotic legacy voices; these name fragments usually mark better ones. */
+const PREFERRED_VOICE_HINTS = ['natural', 'premium', 'enhanced', 'neural', 'google uk english', 'samantha', 'daniel', 'karen', 'serena', 'google us english'];
+function bestVoice() {
+  const english = voices.filter(v => /^en/i.test(v.lang));
+  const pool = english.length ? english : voices;
+  for (const hint of PREFERRED_VOICE_HINTS) {
+    const hit = pool.find(v => v.name.toLowerCase().includes(hint));
+    if (hit) return hit;
+  }
+  return pool.find(v => v.default) || pool[0] || null;
+}
+
+/* Lower the music while the presenter talks, then restore it. */
+const DUCKED_VOLUME = 0.25;
+let duckedFrom = null;
+function duckMusic(on) {
+  try {
+    if (on) {
+      if (duckedFrom === null) duckedFrom = audio.volume;
+      audio.volume = DUCKED_VOLUME;
+    } else if (duckedFrom !== null) {
+      audio.volume = duckedFrom;
+      duckedFrom = null;
+    }
+  } catch (e) {}
+}
+
 function speak(text, { onend } = {}) {
   if (!voiceSupported() || !text) return false;
   try {
-    window.speechSynthesis.cancel();
+    /* Cancel anything still queued, but only if the synth is actually busy. */
+    if (window.speechSynthesis.speaking || window.speechSynthesis.pending) window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
-    const v = voices.find(x => x.voiceURI === settings.voice);
-    if (v) u.voice = v;
+    const chosen = voices.find(x => x.voiceURI === settings.voice) || bestVoice();
+    if (chosen) { u.voice = chosen; u.lang = chosen.lang; }
     u.rate = clamp(settings.rate, 0.5, 2);
     u.pitch = clamp(settings.pitch, 0.5, 2);
     u.volume = clamp(settings.volume, 0, 1);
-    const done = () => { speaking = false; orbTalking(false); if (onend) onend(); };
-    u.onstart = () => { speaking = true; orbTalking(true); };
-    u.onend = done;
-    u.onerror = done;
+
+    /* finish() runs once the speech has really ended or failed.
+       An utterance cut off by a newer one ('interrupted'/'canceled') must NOT
+       fire onend, or the follow-up action (e.g. starting the music) runs twice. */
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      speaking = false;
+      orbTalking(false);
+      duckMusic(false);
+      if (onend) onend();
+    };
+    u.onstart = () => { speaking = true; orbTalking(true); duckMusic(true); };
+    u.onend = finish;
+    u.onerror = (e) => {
+      const benign = e && (e.error === 'interrupted' || e.error === 'canceled');
+      if (benign) {
+        if (!speechSynthesis.speaking) { speaking = false; orbTalking(false); duckMusic(false); }
+        finished = true; /* superseded, so don't run the follow-up */
+        return;
+      }
+      finish();
+    };
+    /* Short delay: Chrome drops or garbles an utterance queued straight after cancel(). */
     setTimeout(() => {
-      try { window.speechSynthesis.speak(u); } catch (e) { done(); }
+      try { window.speechSynthesis.speak(u); } catch (e) { finish(); }
     }, 45);
     return true;
   } catch (e) { return false; }
@@ -661,23 +711,28 @@ function narrate(item, { then, force = false } = {}) {
 let audioUnlocked = false;
 const SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQAAAAA=';
 
+/* Unlock playback with a separate throwaway element, so the real player
+   (`audio`) is never touched and can't be paused or cleared by this. */
 function unlockAudio() {
   if (audioUnlocked) return;
   audioUnlocked = true;
   try {
-    const keep = audio.src;
-    audio.src = SILENT;
-    const p = audio.play();
-    if (p && p.then) {
-      p.then(() => {
-        audio.pause();
-        audio.currentTime = 0;
-        if (keep) audio.src = keep; else audio.removeAttribute('src');
-      }).catch(() => {
-        if (keep) audio.src = keep; else audio.removeAttribute('src');
-      });
-    }
-  } catch (e) {}
+    const probe = new Audio(SILENT);
+    const p = probe.play();
+    if (p && p.catch) p.catch(() => { audioUnlocked = false; });
+  } catch (e) { audioUnlocked = false; }
+}
+
+/* Speak the intro first when the setting asks for it and the presenter is free,
+   otherwise start the music straight away. The intro never runs over playing music. */
+function playWithIntro(item) {
+  const t = item.track;
+  if (settings.djOn && settings.speakBefore && commentaryDue() && audioIdle() && voiceSupported()) {
+    narrate(item, { then: () => startPreview(t) });
+  } else {
+    startPreview(t);
+    narrate(item);
+  }
 }
 
 function startPreview(track) {
@@ -1254,7 +1309,7 @@ function renderVoiceSelect() {
     const be = /^en/i.test(b.lang) ? 0 : 1;
     return ae - be || a.name.localeCompare(b.name);
   });
-  sel.innerHTML = '<option value="">System default</option>' +
+  sel.innerHTML = '<option value="">Best available (auto)</option>' +
     list.map(v => `<option value="${esc(v.voiceURI)}" ${settings.voice === v.voiceURI ? 'selected' : ''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('');
 }
 
@@ -1316,8 +1371,7 @@ function playNow(track) {
   }
   const current = state.queue[0];
   renderAll();
-  startPreview(track);
-  narrate(current);
+  playWithIntro(current);
 }
 
 function onPlayClick() {
@@ -1339,12 +1393,7 @@ function onPlayClick() {
     if (p && p.catch) p.catch(() => toast('Tap play again to resume.', { kind: 'error' }));
     return;
   }
-  if (settings.djOn && settings.speakBefore && commentaryDue() && audioIdle() && voiceSupported()) {
-    narrate(item, { then: () => startPreview(t) });
-  } else {
-    startPreview(t);
-    narrate(item);
-  }
+  playWithIntro(item);
 }
 
 function advance({ skipped = false, autoplayNext = false } = {}) {
