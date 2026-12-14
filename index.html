@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070709">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Apple DJ">
+<meta name="format-detection" content="telephone=no">
+<meta name="description" content="Apple DJ — a free, private, AI-powered personal radio DJ for your Apple Music taste. Import playlists, discover artists, and get spoken introductions.">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./styles.css">
+<title>Apple DJ</title>
+</head>
+<body>
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.6 12 3l9 7.6V21a1 1 0 0 1-1 1h-5.2v-7.2H9.2V22H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m15.5 8.5-2.1 4.9-4.9 2.1 2.1-4.9z" fill="currentColor"/></symbol>
+  <symbol id="i-library" viewBox="0 0 24 24"><path d="M4 4v16M9 4v16M14 4v16M19 4l1.7 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h9M18 7h2M4 17h5M13 17h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="15" cy="7" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="11" cy="17" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.4v13.2L19 12z" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6.5" y="5" width="4" height="14" rx="1.2" fill="currentColor"/><rect x="13.5" y="5" width="4" height="14" rx="1.2" fill="currentColor"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 5.2v13.6L15 12z" fill="currentColor"/><path d="M19 5v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.7a5.4 5.4 0 0 0-7.7 0L12 5.8l-1.1-1.1a5.4 5.4 0 1 0-7.7 7.7l1.1 1.1L12 21.2l7.7-7.7 1.1-1.1a5.4 5.4 0 0 0 0-7.7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-thumb" viewBox="0 0 24 24"><path d="M7 10v10H4V10zM7 10l4.2-7a2 2 0 0 1 3.6 1.2V9h4.6a2 2 0 0 1 2 2.4l-1.5 7A2 2 0 0 1 18 20H10a3 3 0 0 1-3-3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M11 5 6.5 9H3v6h3.5L11 19z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M15.4 8.6a5 5 0 0 1 0 6.8M18.2 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="m16 16 5 5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5.5l10-2.2V16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="16" cy="16" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-linkout" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z" fill="currentColor"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M21 3v6h-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="19" cy="12" r="1.7" fill="currentColor"/></symbol>
+  <symbol id="i-wave" viewBox="0 0 24 24"><path d="M3 14v-4M7 18V6M11 16V8M15 21V3M19 15v-6M23 13v-2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 20h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m0 0 4 4m-4-4L8 8M4 20h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v5M12 7.6v.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 7h3.5c4.5 0 6.5 10 11 10H21M18 14l3 3-3 3M3 17h3.5c1.6 0 2.9-1.3 4-3M14 8c1-1 2-2 3.5-2H21M18 3l3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<div class="aurora" aria-hidden="true"><span class="a1"></span><span class="a2"></span><span class="a3"></span></div>
+
+<div id="app">
+  <header class="topbar">
+    <a class="brand" href="#" data-nav="home" aria-label="Apple DJ home">
+      <span class="brand-mark"><svg class="icon"><use href="#i-wave"/></svg></span>
+      <span class="brand-text">Apple <b>DJ</b></span>
+    </a>
+    <div class="top-actions">
+      <span class="status-dot online" id="netDot" title="Online"></span>
+      <button class="icon-btn" id="btnQuickAdd" aria-label="Add music">
+        <svg class="icon"><use href="#i-plus"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ================= HOME ================= -->
+    <section class="view active" id="view-home" data-view="home">
+      <div class="hero">
+        <div class="orb" id="djOrb">
+          <div class="orb-glow"></div>
+          <div class="orb-inner" id="orbArt">
+            <svg class="orb-note"><use href="#i-music"/></svg>
+            <div class="orb-eq" id="orbEq"><span></span><span></span><span></span><span></span><span></span></div>
+          </div>
+        </div>
+        <div class="hero-copy">
+          <p class="eyebrow" id="greeting">Good evening</p>
+          <h1>Apple <span>DJ</span></h1>
+          <p class="hero-sub" id="djStatus">Your personal music curator</p>
+          <div class="chip-row">
+            <span class="chip" id="chipTracks">0 tracks</span>
+            <span class="chip accent" id="chipMode">My DJ</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="mode-strip" id="modeStrip" role="tablist" aria-label="DJ modes"></div>
+      <div class="mode-extra" id="modeExtras"></div>
+
+      <article class="now-card" id="nowCard">
+        <div class="now-art-wrap">
+          <img id="nowArt" class="now-art" alt="" hidden>
+          <div class="now-art-fallback" id="nowArtFallback"><svg class="icon"><use href="#i-music"/></svg></div>
+          <div class="now-badge" id="nowBadge">NEXT</div>
+        </div>
+        <div class="now-body">
+          <p class="eyebrow" id="nowKicker">Up next</p>
+          <h2 id="nowTitle">Nothing queued yet</h2>
+          <p class="now-artist" id="nowArtist">Add music to begin</p>
+          <p class="now-why" id="nowWhy"></p>
+        </div>
+        <div class="now-transport">
+          <button class="ctrl-btn" id="btnDislike" aria-label="Dislike this recommendation">
+            <svg class="icon"><use href="#i-thumb"/></svg>
+          </button>
+          <button class="ctrl-btn play" id="btnPlay" aria-label="Play preview" disabled>
+            <svg class="icon solid"><use href="#i-play"/></svg>
+          </button>
+          <button class="ctrl-btn" id="btnLike" aria-label="Like this track" aria-pressed="false">
+            <svg class="icon"><use href="#i-heart"/></svg>
+          </button>
+        </div>
+        <div class="now-progress"><div class="now-progress-fill" id="progressFill"></div></div>
+        <div class="now-footer">
+          <span class="preview-label" id="previewLabel">30-sec preview</span>
+          <div class="now-footer-actions">
+            <button class="pill-btn" id="btnOpenApple" disabled>
+              Open in Apple Music <svg class="icon small"><use href="#i-linkout"/></svg>
+            </button>
+            <button class="pill-btn" id="btnNext">
+              Next <svg class="icon small"><use href="#i-next"/></svg>
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <article class="commentary" id="commentaryCard">
+        <div class="dj-badge">DJ</div>
+        <div class="commentary-body">
+          <div class="commentary-head">
+            <span class="eyebrow">On air</span>
+            <span class="commentary-time" id="commentaryTime"></span>
+          </div>
+          <p id="commentaryText">Your DJ is warming up. Add a few songs and I’ll take it from there.</p>
+        </div>
+        <button class="icon-btn" id="btnSpeak" aria-label="Play DJ commentary">
+          <svg class="icon"><use href="#i-speaker"/></svg>
+        </button>
+      </article>
+
+      <div class="section-head">
+        <h3>Coming up</h3>
+        <button class="text-btn" id="btnRefreshQueue">Refresh</button>
+      </div>
+      <div id="queueList" class="stack"></div>
+
+      <div class="empty-card glass" id="emptyCard" hidden>
+        <div class="empty-ico"><svg class="icon"><use href="#i-sparkles"/></svg></div>
+        <h3>Your DJ needs a crowd</h3>
+        <p>Import a playlist, paste an Apple Music link, or start with a hand-picked mix. Everything stays on this device.</p>
+        <div class="empty-actions">
+          <button class="btn primary" id="emptyStarter">Load starter mix</button>
+          <button class="btn ghost" id="emptyImport">Import music</button>
+          <button class="btn ghost" id="emptySearch">Search songs</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= DISCOVER ================= -->
+    <section class="view" id="view-discover" data-view="discover">
+      <div class="view-head">
+        <p class="eyebrow">Explore</p>
+        <h1>Find your next favourite</h1>
+        <p class="view-sub">Search open music catalogues and let your DJ filter the results through your taste.</p>
+      </div>
+
+      <div class="discover-actions">
+        <button class="action-card" data-discover="similar">
+          <span class="action-ico"><svg class="icon"><use href="#i-sparkles"/></svg></span>
+          <b>Similar artists</b><small>Follow the threads from your top artists</small>
+        </button>
+        <button class="action-card" data-discover="genre">
+          <span class="action-ico"><svg class="icon"><use href="#i-compass"/></svg></span>
+          <b>New genre</b><small>Step outside your usual lane</small>
+        </button>
+        <button class="action-card" data-discover="mood">
+          <span class="action-ico"><svg class="icon"><use href="#i-music"/></svg></span>
+          <b>Mood mix</b><small>Match the energy of right now</small>
+        </button>
+        <button class="action-card" data-discover="random">
+          <span class="action-ico"><svg class="icon"><use href="#i-shuffle"/></svg></span>
+          <b>Surprise me</b><small>A left-field pick from the catalogue</small>
+        </button>
+      </div>
+
+      <div class="panel glass" id="discoverPanel">
+        <div class="panel-head">
+          <h3 id="discoverPanelTitle">Similar artists</h3>
+          <button class="btn primary small" id="btnDiscoverRun">Scan</button>
+        </div>
+        <div id="discoverOptions"></div>
+        <p class="hint" id="discoverHint">Uses MusicBrainz and Deezer relationships, then iTunes metadata. Requests are rate-limited.</p>
+      </div>
+
+      <div class="section-head">
+        <h3>Results</h3>
+        <span class="muted" id="discoverCount"></span>
+      </div>
+      <div id="discoverResults" class="stack"></div>
+    </section>
+
+    <!-- ================= MY MUSIC ================= -->
+    <section class="view" id="view-library" data-view="library">
+      <div class="view-head">
+        <p class="eyebrow">Collection</p>
+        <h1>My Music</h1>
+        <p class="view-sub">Your imported and discovered tracks. Everything is stored locally in IndexedDB.</p>
+      </div>
+
+      <div class="search-bar">
+        <svg class="icon"><use href="#i-search"/></svg>
+        <input id="searchInput" type="search" placeholder="Search songs or paste an Apple Music link" enterkeyhint="search" autocomplete="off">
+        <button class="btn primary small" id="btnSearch">Search</button>
+      </div>
+
+      <div class="library-toolbar">
+        <div class="chips" id="libFilters">
+          <button class="chip selectable active" data-filter="all">All</button>
+          <button class="chip selectable" data-filter="liked">Liked</button>
+          <button class="chip selectable" data-filter="played">Played</button>
+          <button class="chip selectable" data-filter="unplayed">Unexplored</button>
+        </div>
+        <select id="libSort" class="select" aria-label="Sort library">
+          <option value="added">Recently added</option>
+          <option value="title">Title A–Z</option>
+          <option value="artist">Artist A–Z</option>
+          <option value="plays">Most played</option>
+          <option value="year">Release year</option>
+        </select>
+      </div>
+
+      <div class="lib-meta">
+        <span id="libCount">0 songs</span>
+        <div class="lib-meta-actions">
+          <button class="text-btn" id="btnShowImport">Import</button>
+          <button class="text-btn" id="btnShowAdd">Add manually</button>
+        </div>
+      </div>
+
+      <div id="libraryList" class="stack"></div>
+      <button class="btn ghost wide" id="btnShowMore" hidden>Show more</button>
+    </section>
+
+    <!-- ================= STATS ================= -->
+    <section class="view" id="view-stats" data-view="stats">
+      <div class="view-head">
+        <p class="eyebrow">Your listening</p>
+        <h1>Statistics</h1>
+        <p class="view-sub">Previews played in this app are tracked. Links opened in Apple Music are counted separately — never confused.</p>
+      </div>
+
+      <div class="stat-grid" id="statGrid"></div>
+
+      <div class="chart-card">
+        <div class="chart-head"><h3>Last 14 days</h3><span class="muted" id="barTotal"></span></div>
+        <div id="barChart" class="bar-chart"></div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-head"><h3>Genre mix</h3><span class="muted">Library</span></div>
+        <div class="donut-wrap">
+          <div id="genreDonut" class="donut"><span class="donut-hole" id="donutTotal"></span></div>
+          <div id="genreLegend" class="legend"></div>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-head"><h3>Top artists</h3><span class="muted">Weighted by your signals</span></div>
+        <div id="topArtists"></div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-head"><h3>Your music profile</h3></div>
+        <p id="profileText" class="profile-text"></p>
+      </div>
+    </section>
+
+    <!-- ================= SETTINGS ================= -->
+    <section class="view" id="view-settings" data-view="settings">
+      <div class="view-head">
+        <p class="eyebrow">Fine-tune</p>
+        <h1>Settings</h1>
+        <p class="view-sub">Your taste, your voice, your rules. Changes are saved on this device instantly.</p>
+      </div>
+
+      <div class="settings-group">
+        <h2>Appearance</h2>
+        <div class="setting-row column">
+          <label>Accent colour</label>
+          <div class="swatches" id="accentSwatches"></div>
+          <div class="setting-inline">
+            <label class="tiny" for="setAccent">Custom</label>
+            <input type="color" id="setAccent" value="#fa2d48">
+          </div>
+        </div>
+        <div class="setting-row">
+          <div><label for="setBg">Background glow</label><p>Animated aurora intensity</p></div>
+          <div class="setting-control">
+            <input type="range" id="setBg" min="0" max="1.4" step="0.05">
+            <output id="outBg"></output>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div><label for="setReduceMotion">Reduce motion</label><p>Disable drifting backgrounds and pulses</p></div>
+          <label class="switch"><input type="checkbox" id="setReduceMotion"><span></span></label>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <h2>DJ &amp; voice</h2>
+        <div class="setting-row">
+          <div><label for="setDjOn">DJ presenter</label><p>Spoken intros between tracks</p></div>
+          <label class="switch"><input type="checkbox" id="setDjOn"><span></span></label>
+        </div>
+        <div class="setting-row">
+          <label for="setPersonality">Personality</label>
+          <select id="setPersonality" class="select">
+            <option value="warm">Warm &amp; personal</option>
+            <option value="hype">High energy</option>
+            <option value="chill">Low-key</option>
+            <option value="cerebral">Cerebral</option>
+            <option value="minimal">Minimal</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <label for="setVoice">Voice</label>
+          <select id="setVoice" class="select"></select>
+        </div>
+        <div class="setting-row">
+          <div><label>Test voice</label><p>Hear the current presenter settings</p></div>
+          <button class="btn ghost small" id="btnTestVoice">Play sample</button>
+        </div>
+        <div class="setting-row">
+          <label for="setCommentary">Commentary frequency</label>
+          <select id="setCommentary" class="select">
+            <option value="every">Every track</option>
+            <option value="two">Every 2 tracks</option>
+            <option value="sometimes">Occasionally</option>
+            <option value="off">Off</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <div><label for="setRate">Speaking speed</label><p>Current voice rate</p></div>
+          <div class="setting-control">
+            <input type="range" id="setRate" min="0.6" max="1.4" step="0.05">
+            <output id="outRate"></output>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div><label for="setPitch">Voice pitch</label><p>Lower is deeper</p></div>
+          <div class="setting-control">
+            <input type="range" id="setPitch" min="0.6" max="1.4" step="0.05">
+            <output id="outPitch"></output>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div><label for="setVolume">Presenter volume</label><p>Independent of music previews</p></div>
+          <div class="setting-control">
+            <input type="range" id="setVolume" min="0" max="1" step="0.05">
+            <output id="outVolume"></output>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div><label for="setSpeakBefore">Speak before playback</label><p>Intro plays before the preview starts</p></div>
+          <label class="switch"><input type="checkbox" id="setSpeakBefore"><span></span></label>
+        </div>
+        <div class="setting-row">
+          <div><label for="setAutoplay">Autoplay previews</label><p>Continue to the next track automatically</p></div>
+          <label class="switch"><input type="checkbox" id="setAutoplay"><span></span></label>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <h2>Discovery</h2>
+        <div class="setting-row">
+          <div><label for="setDiscovery">Discovery intensity</label><p>How far the DJ reaches beyond your library</p></div>
+          <div class="setting-control">
+            <input type="range" id="setDiscovery" min="0" max="100" step="5">
+            <output id="outDiscovery"></output>
+          </div>
+        </div>
+        <div class="setting-row column">
+          <label>Preferred genres</label>
+          <p class="setting-help">Boost these when scoring recommendations.</p>
+          <div class="genre-chips" id="genreChips"></div>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <h2>Data</h2>
+        <div class="setting-row">
+          <div><label>Export backup</label><p>Library, history and settings as JSON</p></div>
+          <button class="btn ghost small" id="btnExport">Export</button>
+        </div>
+        <div class="setting-row">
+          <div><label>Import backup</label><p>Merge a previous Apple DJ backup</p></div>
+          <button class="btn ghost small" id="btnImportFile">Choose file</button>
+          <input type="file" id="importFile" accept="application/json,.json" hidden>
+        </div>
+        <div class="setting-row">
+          <div><label>Clear library</label><p>Keeps your listening history</p></div>
+          <button class="btn ghost small danger-text" id="btnResetLibrary">Clear</button>
+        </div>
+        <div class="setting-row">
+          <div><label>Reset listening history</label><p>Clears plays, likes and discovery stats</p></div>
+          <button class="btn ghost small danger-text" id="btnResetHistory">Reset</button>
+        </div>
+        <div class="setting-row">
+          <div><label>Reset everything</label><p>Deletes all local Apple DJ data</p></div>
+          <button class="btn ghost small danger-text" id="btnResetAll">Reset all</button>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <h2>App</h2>
+        <div class="setting-row">
+          <div><label>Install Apple DJ</label><p>Add to your Home Screen for a full-screen app</p></div>
+          <button class="btn ghost small" id="btnInstall">Install</button>
+        </div>
+        <div class="setting-row">
+          <div><label>How it works</label><p>Limits, privacy and Apple Music integration</p></div>
+          <button class="btn ghost small" id="btnAbout">Read</button>
+        </div>
+        <p class="fineprint">Apple DJ is an independent project. It is not affiliated with Apple Inc. Apple Music is a trademark of Apple Inc. No Apple developer credentials, paid APIs or backend servers are used.</p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar" aria-label="Main navigation">
+    <button class="tab active" data-nav="home" aria-current="page">
+      <span class="tab-ico"><svg class="icon"><use href="#i-home"/></svg></span><span>Home</span>
+    </button>
+    <button class="tab" data-nav="discover">
+      <span class="tab-ico"><svg class="icon"><use href="#i-compass"/></svg></span><span>Discover</span>
+    </button>
+    <button class="tab" data-nav="library">
+      <span class="tab-ico"><svg class="icon"><use href="#i-library"/></svg></span><span>My Music</span>
+    </button>
+    <button class="tab" data-nav="stats">
+      <span class="tab-ico"><svg class="icon"><use href="#i-chart"/></svg></span><span>Stats</span>
+    </button>
+    <button class="tab" data-nav="settings">
+      <span class="tab-ico"><svg class="icon"><use href="#i-settings"/></svg></span><span>Settings</span>
+    </button>
+  </nav>
+</div>
+
+<div id="toast-root" aria-live="polite" aria-atomic="false"></div>
+<div id="modal-root"></div>
+
+<audio id="audio" preload="none" playsinline></audio>
+
+<script src="./app.js" defer></script>
+</body>
+</html>
